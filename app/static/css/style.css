@@ -269,6 +269,12 @@ a.chip:hover { text-decoration: none; filter: brightness(0.96); }
 .chip-work { background: var(--work-soft); border-color: color-mix(in srgb, var(--work) 40%, var(--surface)); color: var(--work-ink); }
 .chip-lg { font-size: 0.9rem; padding: 0.35rem 0.9rem; }
 .detail-pane h2:not(:first-of-type) { margin-top: 1.4rem; }
+.detail-pane .btn { border-color: var(--accent); }
+.detail-main .inline-add .btn {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--accent);
+}
 .chip-parent { background: var(--surface-soft); max-width: 100%; overflow-wrap: anywhere; }
 .detail-rows { display: flex; flex-direction: column; gap: 0.6rem; }
 .detail-row {
