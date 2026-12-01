@@ -308,7 +308,9 @@ def test_task_detail_shows_project_before_due_date_and_labels_subtree_action(log
         '<span class="detail-key">Due date</span>'
     )
     assert "Project before due" in page
-    assert "Change project" in page
+    assert 'class="input js-autosubmit"' in page
+    assert 'class="input input-date js-autosubmit"' in page
+    assert "Change project" not in page
     assert "Set due date" in page
     assert "Mark whole subtree complete" in page
     assert "Move subtree" not in page
@@ -371,8 +373,7 @@ def test_dashboard_does_not_show_unscheduled_alert(logged_in):
     assert "open, unscheduled" not in page
 
 
-def test_dashboard_work_count_matches_list(logged_in):
-    """Regression: 'Working on today' counted tasks hidden as due-today dupes."""
+def test_dashboard_shows_task_in_work_and_due_today(logged_in):
     import datetime as dt
     task = _create_task(logged_in, title="Both today")
     task.due_date = dt.date.today()
@@ -381,8 +382,15 @@ def test_dashboard_work_count_matches_list(logged_in):
     db.session.commit()
 
     page = logged_in.get("/").data.decode()
-    assert 'Working on today <span class="count">0</span>' in page
-    assert "Both today" in page  # visible once, under Due today
+    assert 'Working on today <span class="count">1</span>' in page
+    assert 'Due today <span class="count">1</span>' in page
+    assert page.count("Both today") == 2
+
+    calendar_day = logged_in.get(
+        f"/calendar/day/{dt.date.today().isoformat()}"
+    ).data.decode()
+    assert 'Working on <span class="count">1</span>' in calendar_day
+    assert 'Due <span class="count">1</span>' in calendar_day
 
 
 def test_dashboard_renders_with_upcoming_tasks(logged_in):
@@ -552,6 +560,34 @@ def test_reassign_rejects_malformed_project_id(logged_in):
     assert response.status_code == 400
     db.session.refresh(task)
     assert task.project_id == project.id
+
+
+def test_task_detail_project_dropdown_reassigns_subtree(logged_in):
+    from app.models import Project, Task
+
+    logged_in.post("/projects/new", data={"name": "Current", "color": "blue"})
+    logged_in.post("/projects/new", data={"name": "Next", "color": "green"})
+    current = Project.query.filter_by(name="Current").one()
+    next_project = Project.query.filter_by(name="Next").one()
+    parent = _create_task(logged_in, title="Project parent", project=current.id)
+    child = _create_task(logged_in, title="Project child", parent=parent.id)
+    grandchild = _create_task(logged_in, title="Project grandchild", parent=child.id)
+
+    page = logged_in.get(f"/tasks/{parent.id}").data.decode()
+    assert f'action="/tasks/{parent.id}/reassign"' in page
+    assert f'<option value="{current.id}" selected>' in page
+    assert 'class="input js-autosubmit"' in page
+    assert 'aria-label="Project for this task and its sub-tasks"' in page
+
+    response = logged_in.post(
+        f"/tasks/{parent.id}/reassign",
+        data={"project_id": str(next_project.id)},
+    )
+    assert response.status_code == 302
+    assert {
+        db.session.get(Task, task_id).project_id
+        for task_id in (parent.id, child.id, grandchild.id)
+    } == {next_project.id}
 
 
 def test_clearing_due_date_disables_recurrence(logged_in):
