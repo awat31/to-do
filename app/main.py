@@ -30,17 +30,11 @@ def dashboard():
     ).get(t, [])
     if hide:
         due_today = [task for task in due_today if not task.done]
-    due_ids = {task.id for task in due_today}
 
     work_all = queries.work_groups(
         t, t, user_id=current_user.id
     ).get(t, [])
-    # Hide tasks already shown under 'Due today' so the list and its count
-    # always match; respect the hide-completed preference.
-    work_today = [
-        task for task in work_all
-        if task.id not in due_ids and not (hide and task.done)
-    ]
+    work_today = [task for task in work_all if not (hide and task.done)]
 
     week_due = sorted(
         queries.due_groups(

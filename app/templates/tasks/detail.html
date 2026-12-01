@@ -52,16 +52,21 @@
     <section class="section side-card detail-pane">
       <h2>Details</h2>
       <div class="detail-rows">
-        <div class="detail-row">
+        <div class="detail-row detail-row-editable">
           <span class="detail-key">Project</span>
-          <span class="detail-value">
-            {% if task.project %}
-              <a class="chip" style="--chip: {{ color_hex(task.project.color) }}"
-                 href="{{ url_for('projects.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
-            {% else %}
-              <span class="muted">—</span>
-            {% endif %}
-          </span>
+          <div class="detail-value">
+            <form method="post" action="{{ url_for('tasks.reassign_subtree', task_id=task.id) }}"
+                  class="field-row project-select-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="project_id" class="input js-autosubmit"
+                      aria-label="Project for this task and its sub-tasks">
+                <option value="" {{ 'selected' if not task.project_id }}>— No project —</option>
+                {% for project in projects %}
+                  <option value="{{ project.id }}" {{ 'selected' if task.project_id == project.id }}>{{ project.name }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </div>
         </div>
         <div class="detail-row">
           <span class="detail-key">Parent task</span>
@@ -73,15 +78,14 @@
             {% endif %}
           </span>
         </div>
-        <div class="detail-row">
+        <div class="detail-row detail-row-editable">
           <span class="detail-key">Due date</span>
-          <span class="detail-value">
+          <div class="detail-value">
             <form method="post" action="{{ url_for('tasks.set_due', task_id=task.id) }}" class="field-row">
               {{ due_form.hidden_tag() }}
-              {{ due_form.due_date(class="input input-date") }}
-              <button class="btn btn-soft btn-sm" type="submit">Set</button>
+              {{ due_form.due_date(class="input input-date js-autosubmit") }}
             </form>
-          </span>
+          </div>
         </div>
       </div>
 
@@ -119,17 +123,6 @@
               data-confirm="Mark this task and every sub-task as done?">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-soft" type="submit">Mark whole subtree complete</button>
-        </form>
-        <form method="post" action="{{ url_for('tasks.reassign_subtree', task_id=task.id) }}"
-              class="subtree-actions-row">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <select name="project_id" class="input" aria-label="Project for this task and its sub-tasks">
-            <option value="">— No project —</option>
-            {% for project in projects %}
-              <option value="{{ project.id }}" {{ 'selected' if task.project_id == project.id }}>{{ project.name }}</option>
-            {% endfor %}
-          </select>
-          <button class="btn btn-soft" type="submit">Change project</button>
         </form>
         <form method="post" action="{{ url_for('tasks.reschedule_subtree', task_id=task.id) }}"
               class="subtree-actions-row">
