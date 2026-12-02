@@ -507,9 +507,11 @@ a.chip:hover { text-decoration: none; filter: brightness(0.96); }
 .auth-wrap { display: flex; justify-content: center; padding-top: 8vh; }
 .auth-wrap-left { justify-content: flex-start; padding-top: 0; }
 .auth-card { width: 340px; max-width: 100%; }
-.account-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem; }
+.account-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .account-sections > .auth-card { width: 100%; }
 .account-sections > form.auth-card > button { margin-top: auto; }
+@media (max-width: 900px) { .account-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .account-sections { grid-template-columns: 1fr; } }
 .auth-card h1 { margin-bottom: 1rem; }
 .auth-card h2 { margin-bottom: 0.75rem; }
 .auth-alt { margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--ink-soft); }
