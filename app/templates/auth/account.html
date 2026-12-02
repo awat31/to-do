@@ -5,7 +5,7 @@
   <h1>Your account <span class="muted">{{ current_user.username }}</span></h1>
 </div>
 
-<div class="auth-wrap auth-wrap-left">
+<div class="auth-wrap auth-wrap-left account-sections">
   <form method="post" action="{{ url_for('auth.update_display_name') }}"
         class="stack form-card auth-card">
     {{ display_form.hidden_tag() }}
@@ -14,7 +14,6 @@
       {{ display_form.display_name.label }}
       {{ display_form.display_name(class="input", autocomplete="nickname") }}
       {% for e in display_form.display_name.errors %}<span class="err">{{ e }}</span>{% endfor %}
-      <span class="hint">Shown in your Dashboard greeting.</span>
     </div>
     <button class="btn btn-primary" type="submit">Save display name</button>
   </form>
@@ -23,24 +22,27 @@
         class="stack form-card auth-card">
     {{ appearance_form.hidden_tag() }}
     <h2>Appearance</h2>
-    <div class="field">
-      {{ appearance_form.highlight_color.label }}
-      {{ appearance_form.highlight_color(class="input input-color", type="color") }}
-      {% for e in appearance_form.highlight_color.errors %}<span class="err">{{ e }}</span>{% endfor %}
-      <span class="hint">Choose the highlight colour used throughout the app.</span>
+    <div class="appearance-fields">
+      <div class="field">
+        {{ appearance_form.highlight_color.label }}
+        {{ appearance_form.highlight_color(class="input input-color", type="color") }}
+        {% for e in appearance_form.highlight_color.errors %}<span class="err">{{ e }}</span>{% endfor %}
+      </div>
+      <label class="field">
+        <span>{{ appearance_form.night_mode.label.text }}</span>
+        <span class="switch">
+          {{ appearance_form.night_mode() }}
+          <span class="switch-track"><span class="switch-knob"></span></span>
+        </span>
+      </label>
     </div>
-    <label class="switch">
-      {{ appearance_form.night_mode() }}
-      <span class="switch-track"><span class="switch-knob"></span></span>
-      <span class="switch-label">Night mode</span>
-    </label>
     <button class="btn btn-primary" type="submit">Save appearance</button>
   </form>
 
   <div class="form-card auth-card">
     <h2>Export your data</h2>
+    <p class="hint">Download all of your tasks as a CSV file (compatible with the CSV importer).</p>
     <a class="btn btn-soft" href="{{ url_for('tasks.export_csv') }}">Download tasks CSV</a>
-    <p class="hint">Download all of your tasks as a CSV file (compatible with the CSV importer, e.g. to copy them into another account).</p>
   </div>
 
   <form method="post" class="stack form-card auth-card">
