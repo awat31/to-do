@@ -2985,7 +2985,7 @@ def test_project_detail_has_complete_button(logged_in):
     project = Project.query.filter_by(name="Buttoned").one()
 
     page = logged_in.get(f"/projects/{project.id}").data.decode()
-    assert "Complete project" in page
+    assert "Close Project" in page
     assert "Reopen project" not in page
 
     token = _token_from(logged_in, "/projects/")
@@ -2996,7 +2996,31 @@ def test_project_detail_has_complete_button(logged_in):
     )
     page = logged_in.get(f"/projects/{project.id}").data.decode()
     assert "Reopen project" in page
-    assert "Complete project" not in page
+    assert "Close Project" not in page
+
+
+def test_project_detail_create_task_presets_project(logged_in):
+    from app.models import Project, Task
+
+    logged_in.post("/projects/new", data={"name": "First", "color": "blue"})
+    logged_in.post("/projects/new", data={"name": "Target", "color": "pink"})
+    project = Project.query.filter_by(name="Target").one()
+
+    page = logged_in.get(f"/projects/{project.id}").data.decode()
+    link = f'<a class="btn btn-soft" href="/tasks/new?project={project.id}">Create task</a>'
+    assert link in page
+    edit = f'<a class="btn btn-soft" href="/projects/{project.id}/edit">Edit</a>'
+    assert page.index(link) < page.index(edit) < page.index("Close Project")
+
+    form = logged_in.get(f"/tasks/new?project={project.id}").data.decode()
+    assert f'<option selected value="{project.id}">Target</option>' in form
+
+    response = logged_in.post(
+        f"/tasks/new?project={project.id}",
+        data={"title": "Project task", "project_id": project.id, "parent_id": 0},
+    )
+    assert response.status_code == 302
+    assert Task.query.filter_by(title="Project task").one().project_id == project.id
 
 
 def test_task_detail_has_complete_button(logged_in):

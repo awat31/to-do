@@ -10,12 +10,13 @@
   </h1>
   <div class="head-actions">
     {{ hide_completed_toggle(request.path) }}
+    <a class="btn btn-soft" href="{{ url_for('tasks.create', project=project.id) }}">Create task</a>
+    <a class="btn btn-soft" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
     <form method="post" action="{{ url_for('projects.toggle_completed', project_id=project.id) }}" class="inline-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="next" value="{{ request.path }}">
-      <button class="btn btn-soft" type="submit">{{ 'Reopen project' if project.completed else 'Complete project' }}</button>
+      <button class="btn btn-soft" type="submit">{{ 'Reopen project' if project.completed else 'Close Project' }}</button>
     </form>
-    <a class="btn btn-soft" href="{{ url_for('projects.edit', project_id=project.id) }}">Edit</a>
     <form method="post" action="{{ url_for('projects.delete', project_id=project.id) }}" class="inline-form">
       {{ delete_form.hidden_tag() }}
       <button class="btn btn-danger" type="submit" data-confirm="Delete this project? Its tasks will be kept.">Delete</button>
