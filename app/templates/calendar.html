@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import task_card with context %}
+{% from "_macros.html" import project_chip, task_card with context %}
 {% from "_prefs.html" import hide_completed_toggle with context %}
 {% block title %}{{ p.label }} · To-Do{% endblock %}
 {% block content %}
@@ -84,21 +84,21 @@
         <div class="month-weekday" aria-hidden="true">{{ wd }}</div>
       {% endfor %}
       {% for cell in month_grid.cells %}
-        <a class="month-cell{{ ' is-outside' if not cell.in_month }}{{ ' is-today' if cell.is_today }}"
-           href="{{ url_for('calendarview.view', kind='day', value=cell.date.isoformat(), due=(1 if due_sel else 0), work=(1 if work_sel else 0)) }}"
-           aria-label="{{ cell.date | human_date }}{% if cell.due %}, {{ cell.due | length }} due{% endif %}{% if cell.work %}, {{ cell.work | length }} working on{% endif %}">
+        <div class="month-cell calendar-day-cell{{ ' is-outside' if not cell.in_month }}{{ ' is-today' if cell.is_today }}">
+          <a class="calendar-day-link" href="{{ url_for('calendarview.view', kind='day', value=cell.date.isoformat(), due=(1 if due_sel else 0), work=(1 if work_sel else 0)) }}"
+             aria-label="{{ cell.date | human_date }}{% if cell.due %}, {{ cell.due | length }} due{% endif %}{% if cell.work %}, {{ cell.work | length }} working on{% endif %}"></a>
           <span class="month-day">{{ cell.date.day }}</span>
           <span class="month-marks">
             {% if cell.due %}<span class="month-pill month-due">{{ cell.due | length }} due</span>{% endif %}
             {% if cell.work %}<span class="month-pill month-work">{{ cell.work | length }} work</span>{% endif %}
           </span>
           {% for task in cell.tasks[:3] %}
-            <span class="month-task">{{ task.title }}</span>
+            <div class="calendar-task month-task"><span class="calendar-task-title">{{ task.title }}</span>{{ project_chip(task) }}</div>
           {% endfor %}
           {% if cell.tasks | length > 3 %}
             <span class="month-more">+{{ cell.tasks | length - 3 }} more</span>
           {% endif %}
-        </a>
+        </div>
       {% endfor %}
     </div>
   </section>
@@ -106,21 +106,21 @@
   <section class="week-grid-wrap" aria-label="Week calendar">
     <div class="week-grid">
       {% for cell in week_grid.cells %}
-        <a class="week-cell{{ ' is-today' if cell.is_today }}"
-           href="{{ url_for('calendarview.view', kind='day', value=cell.date.isoformat(), due=(1 if due_sel else 0), work=(1 if work_sel else 0)) }}"
-           aria-label="{{ cell.date | human_date }}{% if cell.due %}, {{ cell.due | length }} due{% endif %}{% if cell.work %}, {{ cell.work | length }} working on{% endif %}">
+        <div class="week-cell calendar-day-cell{{ ' is-today' if cell.is_today }}">
+          <a class="calendar-day-link" href="{{ url_for('calendarview.view', kind='day', value=cell.date.isoformat(), due=(1 if due_sel else 0), work=(1 if work_sel else 0)) }}"
+             aria-label="{{ cell.date | human_date }}{% if cell.due %}, {{ cell.due | length }} due{% endif %}{% if cell.work %}, {{ cell.work | length }} working on{% endif %}"></a>
           <span class="week-date"><strong>{{ cell.date.strftime('%a') }}</strong>{{ cell.date.day }}</span>
           <span class="week-counts">
             {% if cell.due %}<span class="month-pill month-due">{{ cell.due | length }} due</span>{% endif %}
             {% if cell.work %}<span class="month-pill month-work">{{ cell.work | length }} work</span>{% endif %}
           </span>
           {% for task in cell.tasks[:6] %}
-            <span class="week-task">{{ task.title }}</span>
+            <div class="calendar-task week-task"><span class="calendar-task-title">{{ task.title }}</span>{{ project_chip(task) }}</div>
           {% endfor %}
           {% if cell.tasks | length > 6 %}
             <span class="month-more">+{{ cell.tasks | length - 6 }} more</span>
           {% endif %}
-        </a>
+        </div>
       {% endfor %}
     </div>
   </section>

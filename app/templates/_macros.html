@@ -9,6 +9,13 @@
   {% endif %}
 {% endmacro %}
 
+{% macro project_chip(task) %}
+  {% if task.project %}
+    <a class="chip project-chip" style="--chip: {{ color_hex(task.project.color) }}"
+       href="{{ url_for('projects.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
+  {% endif %}
+{% endmacro %}
+
 {% macro task_card(task, next_url=None, show_dates=true, default_date=None, show_delete=false, show_work_dates=true, toggle_next_url=None) %}
 <div class="task-card {{ 'is-done' if task.done }}">
   <form method="post" action="{{ url_for('tasks.toggle', task_id=task.id) }}" class="inline-form">
@@ -18,17 +25,16 @@
       aria-pressed="{{ 'true' if task.done else 'false' }}">{{ '✓' if task.done else '' }}</button>
   </form>
   <div class="task-card-main">
-    <a class="task-title" href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ task.title }}</a>
+    <div class="task-title-row">
+      <a class="task-title" href="{{ url_for('tasks.detail', task_id=task.id) }}">{{ task.title }}</a>
+      {{ project_chip(task) }}
+    </div>
     {% if task.ancestors() %}
       <span class="crumbs">
         {% for a in task.ancestors() %}<a href="{{ url_for('tasks.detail', task_id=a.id) }}">{{ a.title }}</a>{% if not loop.last %} ›{% endif %}{% endfor %}
       </span>
     {% endif %}
     <div class="task-meta">
-      {% if task.project %}
-        <a class="chip" style="--chip: {{ color_hex(task.project.color) }}"
-           href="{{ url_for('projects.detail', project_id=task.project.id) }}">{{ task.project.name }}</a>
-      {% endif %}
       {% if show_dates and task.due_date %}
         <span class="chip chip-due {{ 'chip-overdue' if not task.done and task.due_date < today }}">due {{ task.due_date | human_date_short }}</span>
       {% endif %}

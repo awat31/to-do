@@ -244,7 +244,9 @@ h3 { margin: 0; }
 .task-card-actions { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
 .task-delete { padding: 0.3rem; }
 .task-delete:hover { background: var(--danger-soft); color: var(--danger-ink); }
+.task-title-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
 .task-title { color: var(--ink); font-weight: 600; }
+.project-chip { max-width: 100%; overflow-wrap: anywhere; }
 .task-meta { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.25rem; }
 .crumbs { font-size: 0.75rem; color: var(--ink-soft); display: block; }
 .crumbs a { color: var(--ink-soft); }
@@ -436,6 +438,16 @@ a.chip:hover { text-decoration: none; filter: brightness(0.96); }
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 0.68rem; line-height: 1.3;
 }
+.calendar-day-cell { position: relative; }
+.calendar-day-link { position: absolute; inset: 0; }
+.calendar-day-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.calendar-task { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+.calendar-task-title { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.calendar-task .project-chip {
+  position: relative; flex-shrink: 0; max-width: 100%; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; display: block;
+  font-size: 0.58rem; padding: 0.05rem 0.25rem;
+}
 
 /* ---- dashboard stats ---- */
 .stat-row { display: flex; gap: 0.6rem; margin-bottom: 1.5rem; }
@@ -502,6 +514,7 @@ a.chip:hover { text-decoration: none; filter: brightness(0.96); }
 .inline-add { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
 .inline-add .input { flex: 1; }
 .task-head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.task-head-project { margin-top: 0.2rem; }
 
 /* ---- auth ---- */
 .auth-wrap { display: flex; justify-content: center; padding-top: 8vh; }
