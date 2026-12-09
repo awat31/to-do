@@ -255,6 +255,48 @@ def test_task_appears_in_day_week_month_year(logged_in):
         assert "Due today" in page, f"missing in {kind} view"
 
 
+def test_project_badge_under_task_title_links_to_project(logged_in):
+    import re
+
+    from app.models import Project
+
+    logged_in.post("/projects/new", data={"name": "Kitchen & garden", "color": "pink"})
+    project = Project.query.filter_by(name="Kitchen & garden").one()
+    task = _create_task(logged_in, title="Project task", due="2026-03-04", project=project.id)
+    _create_task(logged_in, title="No project task", due="2026-03-04")
+    badge = rf'<a class="chip project-chip"[^>]*href="/projects/{project.id}">Kitchen &amp; garden</a>'
+
+    page = logged_in.get("/tasks/").data.decode()
+    project_row = re.search(
+        r'<div class="task-title-row">.*?Project task</a>(.*?)</div>', page, re.S
+    )
+    no_project_row = re.search(
+        r'<div class="task-title-row">.*?No project task</a>(.*?)</div>', page, re.S
+    )
+    assert project_row and re.search(badge, project_row.group(1))
+    assert no_project_row and 'project-chip' not in no_project_row.group(1)
+    assert len(re.findall(badge, page)) == 1
+
+    detail = logged_in.get(f"/tasks/{task.id}").data.decode()
+    heading = re.search(r'<h1 class="task-head">(.*?)</h1>', detail, re.S)
+    assert heading and "Project task</span>" in heading.group(1)
+    assert re.search(rf'</h1>\s*<div class="task-head-project">\s*{badge}', detail)
+
+    for kind, value in (("week", "2026-W10"), ("month", "2026-03")):
+        page = logged_in.get(f"/calendar/{kind}/{value}?layout=calendar").data.decode()
+        row = re.search(
+            r'<div class="calendar-task [^"]+"><span class="calendar-task-title">'
+            r'Project task</span>(.*?)</div>', page, re.S
+        )
+        assert row and re.search(badge, row.group(1))
+        assert '/calendar/day/2026-03-04?due=1&amp;work=1' in page
+        no_project_row = re.search(
+            r'<div class="calendar-task [^"]+"><span class="calendar-task-title">'
+            r'No project task</span>(.*?)</div>', page, re.S
+        )
+        assert no_project_row and 'project-chip' not in no_project_row.group(1)
+
+
 def _meta_csrf(client, url="/"):
     page = client.get(url).data.decode()
     marker = 'name="csrf-token" content="'
