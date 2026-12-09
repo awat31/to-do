@@ -1,15 +1,20 @@
 {% extends "base.html" %}
-{% from "_macros.html" import progress_bar, task_card, task_tree with context %}
+{% from "_macros.html" import progress_bar, project_chip, task_card, task_tree with context %}
 {% block title %}{{ task.title }} · To-Do{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1 class="task-head">
-    <span class="{{ 'strikethrough' if task.done }}">{{ task.title }}</span>
-    {{ progress_bar(task.progress()) }}
-    {% if task.recurrence and task.recurrence != 'none' %}
-      <span class="chip chip-repeat">↻ {{ task.recurrence }}</span>
-    {% endif %}
-  </h1>
+  <div>
+    <h1 class="task-head">
+      <span class="{{ 'strikethrough' if task.done }}">{{ task.title }}</span>
+      {{ progress_bar(task.progress()) }}
+      {% if task.recurrence and task.recurrence != 'none' %}
+        <span class="chip chip-repeat">↻ {{ task.recurrence }}</span>
+      {% endif %}
+    </h1>
+    {% if task.project %}<div class="task-head-project">
+    {{ project_chip(task) }}
+    </div>{% endif %}
+  </div>
   <div class="head-actions">
     <form method="post" action="{{ url_for('tasks.toggle', task_id=task.id) }}" class="inline-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
